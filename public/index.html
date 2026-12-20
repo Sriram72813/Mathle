@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mathle</title>
+<meta name="description" content="Mathle is a daily mental math game: everyone gets the same 20 questions each day, from quick arithmetic to sequences, odds, square root estimates, exponents and number memory. Answers are scored on accuracy and speed, with time penalties for misses, and results go on a public daily and weekly leaderboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcff,#0c1a2e);--grid:light-dark(#dbe6f7,#18314f);--ink:light-dark(#0f1a2b,#eef3fb);
+--soft:light-dark(#53627a,#9fb0c8);--hl:#ffd400;--hlink:#1b1400;--ok:light-dark(#11835a,#3fd39a);--mid:light-dark(#b98500,#ffcf3d);--bad:light-dark(#d6331f,#ff6b55);
+--card:light-dark(#ffffff,#10223b);--line:light-dark(#c8d4e6,#284563)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+h1,h2,.num{font-family:"Big Shoulders Display",Impact,sans-serif;letter-spacing:.01em}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--ink);padding-bottom:8px}
+h1{font-size:52px;line-height:1.05;margin:0;font-weight:900}
+h1 span{background:var(--hl);color:var(--hlink);padding:0 6px}
+.meta{color:var(--soft);font-weight:700}
+.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;margin-top:22px}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:20px;box-shadow:5px 5px 0 var(--ink)}
+h2{font-size:32px;line-height:1.05;margin:0 0 10px;font-weight:900}
+button{font:inherit;font-weight:700;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--hl);color:var(--hlink);font-size:20px;padding:12px 28px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:16px 0}
+.rules div{border:1.5px dashed var(--line);border-radius:6px;padding:10px}
+.rules b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:26px;line-height:1}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+.cats span{border:1.5px solid var(--ink);border-radius:99px;padding:2px 10px;font-size:14px}
+.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;margin-bottom:16px}
+.strip i{height:12px;border-radius:2px;background:var(--grid);border:1px solid var(--line)}
+.strip i.cur{background:var(--ink)}.strip i.g{background:var(--ok);border-color:var(--ok)}.strip i.y{background:var(--mid);border-color:var(--mid)}.strip i.r{background:var(--bad);border-color:var(--bad)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{background:var(--ink);color:var(--bg);padding:2px 10px;border-radius:4px;font-weight:700;font-size:14px}
+.clock{font-family:"Big Shoulders Display",sans-serif;font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+.q{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:clamp(44px,9vw,84px);line-height:1.05;text-align:center;margin:34px 0 10px;overflow-wrap:anywhere}
+.q.small{font-family:"Atkinson Hyperlegible",sans-serif;font-weight:700;font-size:clamp(20px,3.4vw,28px);line-height:1.3}
+.hint{text-align:center;color:var(--soft);min-height:1.5em}
+.memo{font-variant-numeric:tabular-nums;letter-spacing:.08em;background:var(--hl);color:var(--hlink);display:inline-block;padding:0 14px}
+form.ans{display:flex;gap:10px;margin:24px auto 6px;max-width:460px}
+input{font:inherit;font-size:24px;font-weight:700;flex:1;min-height:56px;padding:8px 14px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);text-align:center}
+.fb{text-align:center;font-size:22px;font-weight:700;min-height:1.6em;margin-top:8px}
+.fb.g{color:var(--ok)}.fb.y{color:var(--mid)}.fb.r{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.big{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 18px}
+.big div b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:56px;line-height:1;font-weight:900}
+.big div b.hl{background:var(--hl);color:var(--hlink);padding:0 8px}
+.grid5{display:grid;grid-template-columns:repeat(5,34px);gap:5px;margin:8px 0 14px}
+.grid5 i{height:34px;border-radius:4px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#fff}
+.grid5 i.g{background:var(--ok)}.grid5 i.y{background:var(--mid);color:#1b1400}.grid5 i.r{background:var(--bad)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{min-height:38px;padding:6px 14px;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:start;font-size:13px;color:var(--soft);font-weight:700;padding:4px 6px;border-bottom:2px solid var(--ink)}
+td{padding:8px 6px;border-bottom:1px solid var(--line)}
+td.n{text-align:end}th.n{text-align:end}
+tr.me td{background:color-mix(in srgb,var(--hl) 45%,transparent)}
+.rank{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:20px;width:2.2em}
+.note{color:var(--soft);font-size:14px;margin-top:10px}
+.review{width:100%;font-size:14px;margin-top:12px}
+.review td{padding:5px 6px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease}@keyframes pop{from{transform:scale(.94);opacity:.3}}}
+[hidden]{display:none!important}
+.name{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 14px}.name input{flex:0 1 260px;font-size:18px;min-height:48px;text-align:start}
+.err{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Math<span>le</span></h1>
+  <div class="meta" id="meta">Daily mental math</div>
+</header>
+<div class="wrap">
+  <section class="panel" id="stage">
+    <div id="home">
+      <h2>Today's 20 questions</h2>
+      <p>Everyone gets the same set each day. It starts easy and ends hard. Be fast, but being right matters more.</p>
+      <div class="cats">
+        <span>Addition</span><span>Subtraction</span><span>Multiplication</span><span>Division</span><span>Percents</span><span>Squares</span><span>Sequences</span><span>Odds</span><span>Square root estimates</span><span>Exponents</span><span>Number memory</span>
+      </div>
+      <div class="rules">
+        <div><b>100</b>points for each correct answer</div>
+        <div><b>+50</b>speed bonus if you answer fast</div>
+        <div><b>+10s</b>added to your time for each miss</div>
+        <div><b>1 try</b>per day, so make it count</div>
+      </div>
+      <p class="note">Estimates earn partial credit when you're close. Memory numbers flash for a few seconds, then you type them back. Press Enter to submit.</p>
+      <label class="name"><span>Your name on the leaderboard</span><input id="name" maxlength="20" placeholder="e.g. QuickMaths" autocomplete="nickname"></label>
+      <div class="row" style="justify-content:flex-start"><button class="go" id="play" disabled>Loading…</button></div>
+      <p class="err" id="homeErr"></p>
+    </div>
+    <div id="game" hidden>
+      <div class="strip" id="strip"></div>
+      <div class="top"><span class="tag" id="cat"></span><span class="clock num" id="clock">0:00</span></div>
+      <div class="q" id="q"></div>
+      <div class="hint" id="hint"></div>
+      <form class="ans" id="form" autocomplete="off">
+        <input id="ans" inputmode="decimal" aria-label="Your answer" placeholder="Answer">
+        <button type="submit" class="go" style="font-size:18px;padding:10px 18px">Enter</button>
+      </form>
+      <div class="row"><button type="button" id="skip">Skip (counts as a miss)</button></div>
+      <div class="fb" id="fb"></div>
+    </div>
+    <div id="done" hidden>
+      <h2 id="doneTitle">Done for today</h2>
+      <div class="big">
+        <div><b class="hl" id="dScore">0</b>score of 3000</div>
+        <div><b id="dTime">0:00</b>time with penalties</div>
+        <div><b id="dCorrect">0</b>right of 20</div>
+      </div>
+      <div class="grid5" id="dGrid"></div>
+      <div class="row" style="justify-content:flex-start"><button class="go" id="share">Copy result</button><span class="note" id="copied"></span></div>
+      <details><summary>See every answer</summary><table class="review"><thead><tr><th>#</th><th>Question</th><th>You</th><th>Answer</th><th class="n">Pts</th></tr></thead><tbody id="review"></tbody></table></details>
+      <p class="err" id="postErr"></p>
+      <p class="note">A new set appears at midnight, your local time.</p>
+    </div>
+  </section>
+  <aside class="panel">
+    <h2>Leaderboard</h2>
+    <div class="tabs"><button id="tToday" aria-pressed="true">Today</button><button id="tWeek" aria-pressed="false">Last 7 days</button></div>
+    <table><thead><tr><th>#</th><th>Player</th><th class="n">Score</th><th class="n" id="thTime">Time</th></tr></thead><tbody id="lb"><tr><td colspan="4" class="note">Loading scores…</td></tr></tbody></table>
+    <p class="note" id="lbNote">Ranked by score, then by time.</p>
+  </aside>
+</div>
+</main>
+<script type="module">
+import { makeQuestions, grade, points, showAnswer, MISS_PENALTY_S } from './questions.js';
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const localDate = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const TODAY = localDate();
+const [Y, M, D] = TODAY.split('-').map(Number);
+const PUZ = Math.round((Date.UTC(Y, M - 1, D) - Date.UTC(2026, 11, 20)) / 864e5) + 1;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtT = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + pad(s % 60); };
+const fmtN = n => Number(n).toLocaleString('en-US');
+const color = c => c >= 1 ? 'g' : c > 0 ? 'y' : 'r';
+$('meta').textContent = 'Mathle #' + PUZ + ' · ' + new Date(Y, M - 1, D).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+
+const QS = makeQuestions(TODAY);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+let player = store.get('mathle:player', null);
+if (!player) { player = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)); store.set('mathle:player', player); }
+$('name').value = store.get('mathle:name', '');
+
+// st.res holds local grading for display; the server re-grades from the raw answers.
+let st = store.get('mathle:' + TODAY, null) || { date: TODAY, idx: 0, res: [], phase: 'home' };
+let server = null; // result the server stored
+let qStart = 0, timer = 0, memTimer = 0;
+const total = () => st.res.reduce((a, x) => a + x.t + (x.c < 1 ? MISS_PENALTY_S : 0), 0);
+const score = () => st.res.reduce((a, x) => a + x.p, 0);
+const nRight = () => st.res.filter(x => x.c >= 1).length;
+const save = () => store.set('mathle:' + TODAY, st);
+
+function show(which) { for (const k of ['home', 'game', 'done']) $(k).hidden = k !== which; }
+function strip() { $('strip').innerHTML = QS.map((q, i) => `<i class="${i < st.res.length ? color(st.res[i].c) : i === st.idx ? 'cur' : ''}"></i>`).join(''); }
+function tick() { $('clock').textContent = fmtT(total() + (qStart ? (performance.now() - qStart) / 1000 : 0)); }
+
+function ask() {
+  clearTimeout(memTimer);
+  if (st.idx >= QS.length) return finish();
+  st.phase = 'q'; save(); show('game'); strip();
+  const q = QS[st.idx];
+  $('cat').textContent = (st.idx + 1) + ' of 20 · ' + q.cat; $('fb').textContent = ''; $('fb').className = 'fb';
+  const inp = $('ans'); inp.value = '';
+  const Q = $('q'); Q.className = 'q pop' + (q.small ? ' small' : '');
+  if (q.kind === 'mem') {
+    Q.innerHTML = `<span class="memo">${q.mem}</span>`; $('hint').textContent = 'Memorize this number';
+    inp.disabled = true; $('skip').disabled = true; qStart = 0;
+    memTimer = setTimeout(() => { Q.textContent = 'Type the number'; $('hint').textContent = ''; inp.disabled = false; $('skip').disabled = false; inp.inputMode = 'numeric'; inp.focus(); qStart = performance.now(); }, q.show);
+  } else {
+    Q.textContent = q.p; $('hint').textContent = q.hint || ''; inp.disabled = false; $('skip').disabled = false; inp.inputMode = 'decimal';
+    qStart = performance.now(); inp.focus();
+  }
+  clearInterval(timer); timer = setInterval(tick, 250); tick();
+}
+function answer(raw) {
+  if (st.phase !== 'q' || !qStart) return;
+  const q = QS[st.idx], t = Math.round((performance.now() - qStart) / 100) / 10; qStart = 0;
+  const c = raw === null ? 0 : grade(q, raw), p = points(q, c, t);
+  st.res.push({ c, t, p, v: raw === null ? '' : raw.slice(0, 24) }); st.idx++; st.phase = 'fb'; save();
+  const fb = $('fb'); fb.className = 'fb ' + color(c);
+  fb.textContent = c >= 1 ? `Correct · +${p}` : c > 0 ? `Close · +${p} · answer ${showAnswer(q)}` : `Miss · +${MISS_PENALTY_S}s · answer ${showAnswer(q)}`;
+  $('ans').disabled = true; $('skip').disabled = true; strip(); tick();
+  setTimeout(ask, c >= 1 ? 650 : 1400);
+}
+$('form').addEventListener('submit', e => { e.preventDefault(); const v = $('ans').value.trim(); if (v) answer(v); });
+$('skip').addEventListener('click', () => answer(null));
+
+function renderDone() {
+  clearInterval(timer); show('done');
+  const r = server || { score: score(), time: total(), correct: nRight() };
+  $('dScore').textContent = fmtN(r.score); $('dTime').textContent = fmtT(r.time); $('dCorrect').textContent = r.correct;
+  $('dGrid').innerHTML = st.res.map((x, i) => `<i class="${color(x.c)}">${i + 1}</i>`).join('');
+  $('review').innerHTML = st.res.map((x, i) => { const q = QS[i]; return `<tr><td>${i + 1}</td><td>${esc(q.kind === 'mem' ? 'Memory (' + q.mem.length + ' digits)' : q.p.length > 40 ? q.cat : q.p)}</td><td>${esc(x.v || '—')}</td><td>${esc(showAnswer(q))}</td><td class="n">${x.p}</td></tr>`; }).join('');
+}
+async function finish() {
+  st.phase = 'done'; save(); renderDone();
+  if (st.posted) return;
+  $('postErr').textContent = 'Saving your score…';
+  try {
+    const res = await fetch('/api/scores', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ date: TODAY, player, name: $('name').value.trim() || store.get('mathle:name', ''), answers: st.res.map(x => ({ v: x.v, t: x.t })) }) });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok || res.status === 409) { server = data.result || null; st.posted = true; save(); $('postErr').textContent = res.status === 409 ? 'You already posted a score today. The board keeps your first one.' : ''; renderDone(); loadBoard(); }
+    else $('postErr').textContent = 'Your score wasn\'t saved: ' + (data.error || 'server error') + '.';
+  } catch { $('postErr').textContent = 'Your score wasn\'t saved because the server couldn\'t be reached. Reload to try again.'; }
+}
+$('share').addEventListener('click', async () => {
+  const em = { g: '🟩', y: '🟨', r: '🟥' };
+  const rows = [0, 5, 10, 15].map(i => st.res.slice(i, i + 5).map(x => em[color(x.c)]).join('')).join('\n');
+  const r = server || { score: score(), time: total() };
+  const txt = `Mathle #${PUZ} · ${r.score}/3000 · ${fmtT(r.time)}\n${rows}\n${location.origin}`;
+  try { await navigator.clipboard.writeText(txt); $('copied').textContent = 'Copied'; } catch { $('copied').textContent = txt; }
+});
+
+$('play').addEventListener('click', () => {
+  const name = $('name').value.trim();
+  if (!name) { $('homeErr').textContent = 'Pick a name for the leaderboard first.'; $('name').focus(); return; }
+  $('homeErr').textContent = ''; store.set('mathle:name', name); ask();
+});
+
+/* leaderboard */
+let board = null, tab = 'today';
+function renderBoard() {
+  const list = board ? board[tab] : [];
+  $('thTime').textContent = tab === 'today' ? 'Time' : 'Days';
+  if (!board) return;
+  if (!list.length) { $('lb').innerHTML = `<tr><td colspan="4" class="note">${tab === 'today' ? 'No finished games yet today. Be the first.' : 'No games in the last 7 days yet.'}</td></tr>`; return; }
+  $('lb').innerHTML = list.slice(0, 50).map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td class="rank">${i + 1}</td><td>${esc(x.name)}</td><td class="n"><b>${fmtN(x.score)}</b></td><td class="n">${tab === 'today' ? fmtT(x.time) : esc(x.days)}</td></tr>`).join('');
+}
+async function loadBoard() {
+  try {
+    const res = await fetch(`/api/scores?date=${TODAY}&player=${encodeURIComponent(player)}`);
+    if (!res.ok) throw 0;
+    board = await res.json(); $('lbNote').textContent = 'Ranked by score, then by time.'; renderBoard();
+    return board;
+  } catch { $('lbNote').textContent = 'The leaderboard couldn\'t load. It will try again shortly.'; return null; }
+}
+for (const [b, t] of [['tToday', 'today'], ['tWeek', 'week']]) $(b).addEventListener('click', () => { tab = t; $('tToday').setAttribute('aria-pressed', t === 'today'); $('tWeek').setAttribute('aria-pressed', t === 'week'); renderBoard(); });
+setInterval(() => { if (!document.hidden) loadBoard(); }, 30000);
+
+/* boot */
+const b = await loadBoard();
+if (b && b.mine) {
+  // Already played today (maybe on another device): show the stored run.
+  server = b.mine; st.res = b.mine.answers.map((a, i) => { const c = grade(QS[i], a.v); return { c, t: a.t, p: points(QS[i], c, a.t), v: a.v }; });
+  st.idx = 20; st.phase = 'done'; st.posted = true; save(); renderDone();
+} else if (st.phase === 'done' || st.idx >= 20) finish();
+else {
+  const bt = $('play'); bt.disabled = false;
+  bt.textContent = st.res.length ? 'Resume (' + st.res.length + ' of 20 done)' : 'Start today\'s Mathle';
+}
+</script>
+</body>
+</html>
