@@ -2,6 +2,13 @@ name = "mathle"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
+# Serve the game at https://mathle.<subdomain>.workers.dev (kept on for every deploy).
+workers_dev = true
+preview_urls = true
+
+[observability]
+enabled = true
+
 [assets]
 directory = "./public"
 binding = "ASSETS"
