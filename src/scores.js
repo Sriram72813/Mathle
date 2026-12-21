@@ -1,7 +1,7 @@
-// Cloudflare Pages Function: /api/scores
+// Leaderboard API: /api/scores
 // GET  ?date=YYYY-MM-DD[&player=ID]  -> today's board, 7-day board, and this player's result
 // POST {date, player, name, answers:[{v,t}]} -> grades the run on the server and saves it (one per player per day)
-import { scoreRun, QUESTION_COUNT } from '../../public/questions.js';
+import { scoreRun, QUESTION_COUNT } from '../public/questions.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },

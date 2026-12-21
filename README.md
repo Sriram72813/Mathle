@@ -17,27 +17,27 @@ player can't post a made-up score (answer times still come from the browser).
 ## How it's built
 
 - `public/` is the static site (plain HTML and JavaScript, no build step).
-- `functions/api/scores.js` is a Cloudflare Pages Function: `GET /api/scores` and `POST /api/scores`.
-- Scores live in Cloudflare D1 (SQLite). The table is in `schema.sql`.
+- `src/worker.js` is a Cloudflare Worker. It serves `public/` and the leaderboard API at `/api/scores` (`GET` and `POST`, in `src/scores.js`).
+- Scores live in Cloudflare D1 (SQLite). The Worker creates the table on first use; `schema.sql` is the same table for reference.
 - Players pick a display name; a random id in their browser keeps them to one run a day.
 
 ## Run it locally
 
 ```sh
 npm install
-npm run db:local     # create the local table
-npm run dev          # http://localhost:8788
+npm run dev          # http://localhost:8787
 npm test             # question and scoring tests
 ```
 
-## Deploy (free on Cloudflare)
+## Deploy (free on Cloudflare Workers)
 
-1. `npx wrangler login`
-2. `npx wrangler d1 create mathle`, then paste the printed `database_id` into `wrangler.toml`.
-3. `npm run db:remote` to create the table.
-4. `npx wrangler pages project create mathle --production-branch main`
-5. `npm run deploy`. The site goes live at `https://mathle.pages.dev` (or the name Cloudflare gives you).
+In the Cloudflare dashboard, go to Workers & Pages, then Create application, then From Git repository, and pick this repo. Use these settings:
 
-Or connect this GitHub repo in the Cloudflare dashboard (Workers & Pages → Create → Pages → Connect to Git),
-set the build output directory to `public`, and add a D1 binding named `DB` under Settings → Bindings.
-Every push to `main` then deploys automatically.
+- Project name: `mathle` (it must match `name` in `wrangler.toml`)
+- Build command: leave empty
+- Deploy command: `npx wrangler deploy`
+
+On the first deploy, Wrangler creates the `mathle` D1 database and links it, so there is nothing to set up by hand.
+The game goes live at `https://mathle.<your-subdomain>.workers.dev`, and every push to `main` redeploys it.
+
+From your own computer instead: `npx wrangler login`, then `npm run deploy`.
